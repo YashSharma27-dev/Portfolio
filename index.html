@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Minimal, interactive portfolio for a final-year B.Tech Computer Science & Engineering student at NIT Delhi." />
+  <title>Yash Sharma — Portfolio · NIT Delhi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Optional Subtle Background Canvas -->
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+
+  <!-- Minimal Ambient Drifting Light Orbs -->
+  <div class="ambient-mesh" aria-hidden="true">
+    <span class="orb orb-1"></span>
+    <span class="orb orb-2"></span>
+  </div>
+
+  <!-- Custom Minimal Spring Cursor Ring (desktop pointers only) -->
+  <div class="cursor-ring" id="cursor-ring" aria-hidden="true"></div>
+  <div class="cursor-dot" id="cursor-dot" aria-hidden="true"></div>
+
+  <!-- Randomized Minimal Developer Entry Intro -->
+  <div id="intro-overlay" class="intro-overlay" role="dialog" aria-label="Portfolio intro animation">
+    <canvas id="intro-canvas" aria-hidden="true"></canvas>
+    <div class="intro-center">
+      <div class="intro-mark-wrap">
+        <svg class="intro-ring" viewBox="0 0 120 120" width="120" height="120" aria-hidden="true">
+          <circle class="intro-ring-track" cx="60" cy="60" r="54" />
+          <circle class="intro-ring-fill" id="intro-ring-fill" cx="60" cy="60" r="54" />
+        </svg>
+        <div class="intro-avatar" id="intro-avatar">
+          <span class="intro-monogram" id="intro-monogram">YS</span>
+        </div>
+      </div>
+      <div class="intro-wordmark" id="intro-wordmark">Yash Sharma</div>
+      <div class="intro-sub" id="intro-sub">NIT Delhi · B.Tech CSE</div>
+      <div class="intro-mode-pill" id="intro-mode-pill">Preparing workspace</div>
+    </div>
+    <button type="button" id="intro-skip" class="intro-skip">Skip</button>
+  </div>
+
+  <!-- Sticky Minimal Header -->
+  <header class="hud-header" id="top">
+    <div class="hud-inner">
+      <a href="#hero" class="brand" aria-label="Portfolio Home">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-text" id="brand-handle">yash.dev</span>
+      </a>
+
+      <nav class="hud-nav" aria-label="Primary navigation">
+        <a href="#skills" data-nav="skills">Skills</a>
+        <a href="#projects" data-nav="projects">Projects</a>
+        <a href="#coursework" data-nav="coursework">Coursework</a>
+        <a href="#leetcode" data-nav="leetcode">DSA</a>
+        <a href="#resume" data-nav="resume">Resume</a>
+        <a href="#terminal-section" data-nav="terminal-section">Console</a>
+        <a href="#arcade" data-nav="arcade">System Lab</a>
+      </nav>
+
+      <div class="hud-actions">
+        <button class="xp-pill" id="xp-pill" type="button" title="Exploration score & unlocked badges">
+          <span class="xp-dot"></span>
+          <span id="xp-level">Lvl 1</span>
+          <span class="xp-sep">·</span>
+          <span id="xp-value">0 XP</span>
+        </button>
+
+        <button class="icon-btn" id="nav-resume-btn" type="button" title="Download Resume" aria-label="Download Resume">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
+          </svg>
+          <span class="btn-label">CV</span>
+        </button>
+
+        <button class="icon-btn" id="open-sync" type="button" title="Connect GitHub & Edit Profile" aria-label="Connect GitHub">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+            <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.11.79-.25.79-.55 0-.27-.01-1.17-.02-2.12-3.2.69-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.23-1.28-5.23-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.16 1.18a10.9 10.9 0 0 1 5.76 0c2.19-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.25 5.67.41.35.78 1.05.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.79.55C20.22 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5Z"/>
+          </svg>
+          <span class="btn-label">GitHub</span>
+        </button>
+
+        <button class="icon-btn" id="open-palette" type="button" title="Quick Actions (Ctrl+K)" aria-label="Open Command Palette">
+          <kbd>⌘K</kbd>
+        </button>
+
+        <button class="icon-btn" id="theme-quick-toggle" type="button" title="Switch Light / Dark" aria-label="Toggle Light or Dark mode">
+          <span id="theme-icon">☾</span>
+        </button>
+
+        <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Toggle Menu" aria-expanded="false">
+          <span></span><span></span>
+        </button>
+      </div>
+    </div>
+    <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+  </header>
+
+  <!-- Mobile Drawer -->
+  <div class="mobile-nav" id="mobile-nav" hidden>
+    <a href="#skills">Skills</a>
+    <a href="#projects">Projects</a>
+    <a href="#coursework">Coursework</a>
+    <a href="#leetcode">DSA</a>
+    <a href="#resume">Resume</a>
+    <a href="#terminal-section">Console</a>
+    <a href="#arcade">System Lab</a>
+    <button id="mobile-resume-btn" type="button" class="btn btn-outline full-w">Download Resume ↓</button>
+    <button id="mobile-sync-btn" type="button" class="btn btn-primary full-w">Connect GitHub</button>
+  </div>
+
+  <main>
+    <!-- Hero Section -->
+    <section id="hero" class="hero section">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <div class="status-row">
+            <div class="status-badge">
+              <span class="pulse-dot"></span>
+              <span id="hero-status">Final Year B.Tech CSE · NIT Delhi</span>
+            </div>
+            <div class="live-clock" id="live-clock" title="Local time in Delhi, India">Delhi, IN · --:--:-- IST</div>
+          </div>
+
+          <h1 class="hero-title" id="hero-name">
+            Yash Sharma
+          </h1>
+
+          <div class="role-line">
+            <span id="typed-role">Software Engineer</span>
+            <span class="caret" aria-hidden="true">|</span>
+          </div>
+
+          <p class="hero-bio" id="hero-bio">
+            Final-year Computer Science &amp; Engineering student at
+            <strong>National Institute of Technology Delhi</strong>. Focused on building clean,
+            reliable software, practical AI tools, and strong computer science fundamentals.
+          </p>
+
+          <div class="hero-cta">
+            <a href="#projects" class="btn btn-primary">
+              <span>View Projects</span>
+              <span aria-hidden="true">→</span>
+            </a>
+            <button id="hero-resume-btn" class="btn btn-outline" type="button">
+              <span>Resume ↓</span>
+            </button>
+            <button id="hero-sync-btn" class="btn btn-ghost" type="button">
+              <span>Connect GitHub</span>
+            </button>
+            <button id="hero-ai-btn" class="btn btn-ghost" type="button">
+              <span>Ask Assistant</span>
+            </button>
+          </div>
+
+          <div class="theme-strip" role="group" aria-label="Appearance selector">
+            <span class="strip-label">Theme</span>
+            <button class="chip active" data-set-theme="light" type="button">Paper</button>
+            <button class="chip" data-set-theme="dark" type="button">Obsidian</button>
+            <button class="chip" data-set-theme="stone" type="button">Warm</button>
+            <button class="chip" data-set-theme="slate" type="button">Slate</button>
+            <span class="strip-sep" aria-hidden="true">·</span>
+            <button class="chip" id="sound-toggle" type="button" aria-pressed="false" title="Toggle subtle UI sounds">
+              <span id="sound-icon">Sound Off</span>
+            </button>
+            <button class="chip" id="replay-intro" type="button" title="Play a random dynamic entry animation">
+              Replay Intro
+            </button>
+          </div>
+        </div>
+
+        <!-- Minimal Overview Card -->
+        <aside class="hero-card">
+          <div class="card-topbar">
+            <span class="card-file">Overview</span>
+            <span class="live-tag" id="gh-status-pill">Preview Mode</span>
+          </div>
+
+          <div class="avatar-row">
+            <div class="avatar-stage">
+              <span class="avatar-ripple" aria-hidden="true"></span>
+              <span class="avatar-orbit" aria-hidden="true"><i class="orbit-node"></i></span>
+              <span class="avatar-halo" aria-hidden="true"></span>
+              <div class="avatar-hex" id="hero-avatar">
+                <span class="avatar-mono">YS</span>
+              </div>
+              <span class="avatar-online" title="Open to opportunities" aria-hidden="true"></span>
+            </div>
+            <div class="avatar-meta">
+              <div class="card-handle" id="card-handle">@YashSharma27-dev</div>
+              <div class="card-sub" id="card-institution">NIT Delhi · B.Tech CSE</div>
+            </div>
+          </div>
+
+          <div class="stat-grid">
+            <div class="stat-box">
+              <div class="stat-num" id="stat-repos">0</div>
+              <div class="stat-lbl">Repositories</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-num" id="stat-stars">0</div>
+              <div class="stat-lbl">GitHub Stars</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-num" id="stat-skills">0</div>
+              <div class="stat-lbl">Skills</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-num" id="stat-courses">0</div>
+              <div class="stat-lbl">Core Subjects</div>
+            </div>
+          </div>
+
+          <div class="lang-meter">
+            <div class="meter-head">
+              <span>Language Breakdown</span>
+              <span id="top-lang-label">C++ · Python · JS</span>
+            </div>
+            <div class="meter-bar" id="lang-bar"></div>
+            <div class="meter-legend" id="lang-legend"></div>
+          </div>
+
+          <div class="quick-hint">
+            Press <kbd>Ctrl</kbd>+<kbd>K</kbd> to navigate or
+            <button type="button" class="inline-link" id="open-arcade-link">try the system lab</button>.
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Skills Section -->
+    <section id="skills" class="section">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Skills</p>
+          <h2>Technical Stack</h2>
+        </div>
+        <p class="section-sub">
+          Filter by category, or connect GitHub to automatically reflect languages from your repositories.
+        </p>
+      </div>
+
+      <div class="skills-layout">
+        <div class="skills-main">
+          <div class="filter-bar" id="skill-filters" role="tablist" aria-label="Skill categories"></div>
+          <div class="skills-grid" id="skills-grid"></div>
+        </div>
+
+        <aside class="radar-panel">
+          <div class="panel-title">
+            <span>Skill Balance</span>
+            <span class="mono-dim">By domain</span>
+          </div>
+          <canvas id="radar-canvas" width="320" height="320" aria-label="Skill domain radar chart"></canvas>
+          <div class="rank-box">
+            <div class="rank-row">
+              <span>Explorer Status</span>
+              <strong id="rank-name">Visitor</strong>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="xp-progress"></div>
+            </div>
+            <div class="achievement-chips" id="achievement-chips"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Projects Section -->
+    <section id="projects" class="section">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Projects</p>
+          <h2>Selected Work</h2>
+        </div>
+        <div class="head-controls">
+          <input
+            type="search"
+            id="project-search"
+            class="search-input"
+            placeholder="Search projects or stack..."
+            aria-label="Search projects"
+          />
+          <button type="button" class="btn btn-outline btn-sm" id="projects-sync-btn">
+            Sync GitHub
+          </button>
+        </div>
+      </div>
+
+      <div id="sync-banner" class="sync-banner">
+        <div>
+          <strong>Showing starter slots.</strong>
+          Connect your GitHub username to pull in your public repositories, descriptions, stars, and topics live.
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" id="banner-sync-btn">Connect GitHub</button>
+      </div>
+
+      <div class="filter-bar" id="project-filters"></div>
+      <div class="projects-grid" id="projects-grid"></div>
+    </section>
+
+    <!-- Coursework Section -->
+    <section id="coursework" class="section">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Academics · NIT Delhi</p>
+          <h2>B.Tech CSE Coursework</h2>
+        </div>
+        <p class="section-sub">
+          Select a subject to view core topics covered and related engineering skills.
+        </p>
+      </div>
+
+      <div class="course-layout">
+        <div class="course-columns">
+          <div class="filter-bar" id="course-filters"></div>
+          <div class="course-grid" id="course-grid"></div>
+        </div>
+
+        <aside class="course-inspector" id="course-inspector">
+          <div class="panel-title">
+            <span>Subject Details</span>
+            <span class="mono-dim" id="inspector-code">CS-CORE</span>
+          </div>
+          <h3 id="inspector-title">Select a subject</h3>
+          <p id="inspector-desc" class="inspector-desc">
+            Choose any B.Tech CSE subject on the left to review topics studied and connected skills.
+          </p>
+          <div class="inspector-block">
+            <span class="block-label">Topics Covered</span>
+            <ul id="inspector-topics" class="topic-list"></ul>
+          </div>
+          <div class="inspector-block">
+            <span class="block-label">Related Skills</span>
+            <div id="inspector-skills" class="tag-row"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- DSA & Problem Solving Section (LeetCode + NxtWave Launchpad) -->
+    <section id="leetcode" class="section">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Problem Solving · LeetCode + NxtWave Launchpad</p>
+          <h2>DSA Activity</h2>
+        </div>
+        <div class="head-controls">
+          <div class="filter-bar no-mb" id="dsa-platform-tabs" role="tablist" aria-label="Problem solving platform">
+            <button type="button" class="chip active" data-dsa-view="combined" role="tab" aria-selected="true">Combined (644)</button>
+            <button type="button" class="chip" data-dsa-view="leetcode" role="tab" aria-selected="false">LeetCode (374)</button>
+            <button type="button" class="chip" data-dsa-view="launchpad" role="tab" aria-selected="false">Launchpad (270)</button>
+          </div>
+          <a class="btn btn-ghost btn-sm" id="lc-profile-link" href="https://leetcode.com/u/yashsharma2027_dev/" target="_blank" rel="noopener noreferrer">LeetCode ↗</a>
+          <a class="btn btn-ghost btn-sm" id="lp-profile-link" href="https://launchpad.ccbp.in/profile/11c1593e-de0d-49c8-bcfb-c4e12013bf48" target="_blank" rel="noopener noreferrer">Launchpad ↗</a>
+          <button type="button" class="btn btn-outline btn-sm" id="open-lc-sync">Refresh</button>
+        </div>
+      </div>
+
+      <div id="lc-banner" class="sync-banner">
+        <div>
+          <strong>Waiting for your LeetCode username.</strong>
+          Share or connect your LeetCode handle to display live solved counts, difficulty breakdown, ranking, and submission activity heatmap.
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" id="lc-banner-btn">Add LeetCode</button>
+      </div>
+
+      <div class="lc-layout">
+        <!-- Donut + Difficulty Breakdown -->
+        <div class="lc-card">
+          <div class="panel-title">
+            <span>Solved Overview</span>
+            <span class="mono-dim" id="lc-status-pill">Not connected</span>
+          </div>
+          <div class="lc-overview">
+            <div class="lc-donut-wrap">
+              <svg class="lc-donut" viewBox="0 0 120 120" width="136" height="136" aria-label="LeetCode difficulty breakdown">
+                <circle class="lc-ring-bg" cx="60" cy="60" r="48" />
+                <circle class="lc-ring-seg easy" id="lc-arc-easy" cx="60" cy="60" r="48" />
+                <circle class="lc-ring-seg med" id="lc-arc-med" cx="60" cy="60" r="48" />
+                <circle class="lc-ring-seg hard" id="lc-arc-hard" cx="60" cy="60" r="48" />
+              </svg>
+              <div class="lc-donut-center">
+                <strong id="lc-total">—</strong>
+                <span>Solved</span>
+              </div>
+            </div>
+            <div class="lc-bars">
+              <div class="lc-bar-row">
+                <div class="lc-bar-head"><span class="dot-easy">Easy</span><strong id="lc-easy-val">—</strong></div>
+                <div class="lc-track"><i class="fill-easy" id="lc-easy-bar"></i></div>
+              </div>
+              <div class="lc-bar-row">
+                <div class="lc-bar-head"><span class="dot-med">Medium</span><strong id="lc-med-val">—</strong></div>
+                <div class="lc-track"><i class="fill-med" id="lc-med-bar"></i></div>
+              </div>
+              <div class="lc-bar-row">
+                <div class="lc-bar-head"><span class="dot-hard">Hard</span><strong id="lc-hard-val">—</strong></div>
+                <div class="lc-track"><i class="fill-hard" id="lc-hard-bar"></i></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Key Stats + Heatmap -->
+        <div class="lc-card">
+          <div class="panel-title">
+            <span>Submission Telemetry</span>
+            <span class="mono-dim" id="lc-handle-label">LeetCode</span>
+          </div>
+          <div class="lc-stats-grid">
+            <div class="stat-box">
+              <div class="stat-num" id="lc-rank">—</div>
+              <div class="stat-lbl">Global Ranking</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-num" id="lc-accept">—</div>
+              <div class="stat-lbl">Acceptance Rate</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-num" id="lc-streak">—</div>
+              <div class="stat-lbl">Max Streak</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-num" id="lc-active-days">—</div>
+              <div class="stat-lbl">Active Days</div>
+            </div>
+          </div>
+          <div class="lc-heatmap-wrap">
+            <div class="meter-head">
+              <span>LeetCode Submission Heatmap</span>
+              <span id="lc-heat-label">Last 20 weeks</span>
+            </div>
+            <div class="lc-heatmap" id="lc-heatmap" aria-label="LeetCode submission heatmap"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Launchpad CCBP Progress & Topic Mastery Strip -->
+      <div class="lp-grid" id="lp-details-grid">
+        <div class="lc-card">
+          <div class="panel-title">
+            <span>NxtWave Launchpad Progress</span>
+            <span class="mono-dim">270 / 1,575 solved · 100 active days</span>
+          </div>
+          <div id="lp-courses-list" class="lp-course-list"></div>
+        </div>
+        <div class="lc-card">
+          <div class="panel-title">
+            <span>Top DSA Topic Tags</span>
+            <span class="mono-dim">From Launchpad</span>
+          </div>
+          <div id="lp-topics-list" class="lp-topics"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Resume Section -->
+    <section id="resume" class="section">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Curriculum Vitae</p>
+          <h2>Resume</h2>
+        </div>
+        <div class="head-controls">
+          <button type="button" class="btn btn-outline btn-sm" id="resume-preview-btn">Preview CV</button>
+          <button type="button" class="btn btn-primary btn-sm" id="resume-download-btn">Download PDF ↓</button>
+        </div>
+      </div>
+
+      <div class="resume-card reveal">
+        <div class="resume-summary">
+          <div class="resume-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/>
+              <path d="M14 2v6h6M8 13h8M8 17h6M8 9h2"/>
+            </svg>
+          </div>
+          <div>
+            <h3>Yash Sharma — Software Engineering Resume</h3>
+            <p class="resume-meta" id="resume-meta">
+              Final-year B.Tech CSE, NIT Delhi · Backend Systems, Full-Stack &amp; Data/ML · One-page ATS-ready snapshot
+            </p>
+            <div class="resume-tags">
+              <span class="tag">NIT Delhi</span>
+              <span class="tag">Backend &amp; APIs</span>
+              <span class="tag">Big Data &amp; ML</span>
+              <span class="tag">Full-Stack</span>
+            </div>
+          </div>
+        </div>
+        <div class="resume-actions">
+          <span class="mono-dim" id="resume-source-note">PDF attached · clicking Download saves Yash_Sharma_Resume.pdf directly</span>
+          <div class="row-gap">
+            <button type="button" class="chip" id="resume-chip-preview">Quick View</button>
+            <button type="button" class="btn btn-primary btn-sm" id="resume-chip-dl">Download ↓</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="bio-highlights-grid">
+        <div class="hl-card reveal">
+          <div class="panel-title">
+            <span>Education</span>
+            <span class="mono-dim">Academic Path</span>
+          </div>
+          <div id="education-list" class="edu-list"></div>
+        </div>
+        <div class="hl-card reveal">
+          <div class="panel-title">
+            <span>Achievements, Certifications &amp; Activities</span>
+            <span class="mono-dim">Verified</span>
+          </div>
+          <div id="highlights-list" class="hl-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Console Section -->
+    <section id="terminal-section" class="section">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Interactive</p>
+          <h2>Command Console</h2>
+        </div>
+        <p class="section-sub">
+          Quick text navigation for visitors who like keyboards. Try <code>help</code>, <code>whoami</code>,
+          <code>skills</code>, <code>courses</code>, <code>pitch</code>, or <code>sync &lt;github&gt;</code>.
+        </p>
+      </div>
+
+      <div class="terminal-window">
+        <div class="terminal-bar">
+          <span class="term-title" id="terminal-title">portfolio — console</span>
+          <div class="term-quick">
+            <button type="button" data-cmd="help">help</button>
+            <button type="button" data-cmd="whoami">whoami</button>
+            <button type="button" data-cmd="pitch">pitch</button>
+            <button type="button" data-cmd="projects">projects</button>
+            <button type="button" data-cmd="clear">clear</button>
+          </div>
+        </div>
+        <div id="terminal-output" class="terminal-output" aria-live="polite"></div>
+        <form id="terminal-form" class="terminal-input-row" autocomplete="off">
+          <label for="terminal-input" class="term-prompt">›</label>
+          <input
+            id="terminal-input"
+            type="text"
+            placeholder="Type a command (e.g. help)"
+            spellcheck="false"
+            aria-label="Console command input"
+          />
+        </form>
+      </div>
+    </section>
+
+    <!-- Interactive System Design Lab -->
+    <section id="arcade" class="section">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Interactive Architecture · Learn by Doing</p>
+          <h2>System Design Lab</h2>
+        </div>
+        <p class="section-sub">
+          Hands-on simulations modeled on my backend &amp; distributed systems builds — tweak strategies, crash nodes, and watch traffic adapt live.
+        </p>
+      </div>
+
+      <div class="lab-grid">
+        <!-- Lab 1: Live HTTP Load Balancer Simulator -->
+        <div class="game-card lab-card">
+          <div class="panel-title">
+            <span>HTTP Load Balancer Simulator</span>
+            <span class="mono-dim" id="lb-stats-pill">0 served · 0 limited</span>
+          </div>
+
+          <div class="lab-controls">
+            <div class="lab-algo-tabs" role="tablist" aria-label="Load balancing algorithm">
+              <button type="button" class="chip active" data-lb-algo="weighted" role="tab">Weighted</button>
+              <button type="button" class="chip" data-lb-algo="rr" role="tab">Round Robin</button>
+              <button type="button" class="chip" data-lb-algo="iphash" role="tab">IP Hash</button>
+            </div>
+            <div class="row-gap">
+              <button type="button" class="btn btn-outline btn-sm" id="lb-send-one">Send Req</button>
+              <button type="button" class="btn btn-primary btn-sm" id="lb-burst">Burst 12×</button>
+              <button type="button" class="chip" id="lb-auto" aria-pressed="false">Auto: Off</button>
+            </div>
+          </div>
+
+          <p class="lab-explain" id="lb-explain">
+            <strong>Weighted routing</strong> sends more traffic to higher-capacity servers (A:3, B:2, C:1). Click any server node below to simulate a crash &amp; watch failover.
+          </p>
+
+          <div class="lb-stage">
+            <div class="lb-col lb-col-sm">
+              <div class="lb-col-label">Clients</div>
+              <div class="lb-client-box" id="lb-last-client">Idle</div>
+              <div class="lb-limiter" id="lb-limiter">
+                <span>Rate Limiter</span>
+                <strong id="lb-rl-state">OK (0/10)</strong>
+              </div>
+            </div>
+
+            <div class="lb-arrow" aria-hidden="true">→</div>
+
+            <div class="lb-col lb-col-nodes">
+              <div class="lb-col-label">Backend Nodes (click to toggle health)</div>
+              <button type="button" class="lb-node healthy" data-lb-node="0">
+                <div class="lb-node-head"><span>Node A <small>w=3</small></span><em id="lb-state-0">UP</em></div>
+                <div class="lb-node-bar"><i id="lb-bar-0"></i></div>
+                <span class="lb-node-count" id="lb-cnt-0">0 reqs (0%)</span>
+              </button>
+              <button type="button" class="lb-node healthy" data-lb-node="1">
+                <div class="lb-node-head"><span>Node B <small>w=2</small></span><em id="lb-state-1">UP</em></div>
+                <div class="lb-node-bar"><i id="lb-bar-1"></i></div>
+                <span class="lb-node-count" id="lb-cnt-1">0 reqs (0%)</span>
+              </button>
+              <button type="button" class="lb-node healthy" data-lb-node="2">
+                <div class="lb-node-head"><span>Node C <small>w=1</small></span><em id="lb-state-2">UP</em></div>
+                <div class="lb-node-bar"><i id="lb-bar-2"></i></div>
+                <span class="lb-node-count" id="lb-cnt-2">0 reqs (0%)</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="lb-log" id="lb-log" aria-live="polite">
+            <span class="mono-dim">Click "Send Req" or "Burst 12×" to watch routing, failover &amp; HTTP 429 rate limiting.</span>
+          </div>
+        </div>
+
+        <!-- Lab 2: LRU Cache & Big Data Pipeline Explorer -->
+        <div class="game-card lab-card">
+          <div class="panel-title">
+            <span>Architecture Explorer</span>
+            <div class="row-gap">
+              <button type="button" class="chip active" data-arch-tab="cache">LRU Cache</button>
+              <button type="button" class="chip" data-arch-tab="pipeline">Data Pipeline</button>
+            </div>
+          </div>
+
+          <!-- Sub-lab A: LRU Cache-Aside Simulator -->
+          <div id="arch-pane-cache" class="arch-pane">
+            <p class="lab-explain">
+              <strong>Cache-Aside (LRU, capacity 4):</strong> repeated reads hit memory (~2 ms); misses query the DB (~48 ms) and evict the Least Recently Used key when full.
+            </p>
+            <div class="cache-keys">
+              <button type="button" class="chip" data-cache-key="user:yash">user:yash</button>
+              <button type="button" class="chip" data-cache-key="repo:lb">repo:lb</button>
+              <button type="button" class="chip" data-cache-key="weather:del">weather:del</button>
+              <button type="button" class="chip" data-cache-key="ml:diet">ml:diet</button>
+              <button type="button" class="chip" data-cache-key="dsa:644">dsa:644</button>
+              <button type="button" class="chip" data-cache-key="api:skills">api:skills</button>
+            </div>
+            <div class="cache-slots-wrap">
+              <div class="meter-head">
+                <span>Memory Slots (MRU → LRU)</span>
+                <span id="cache-hit-rate">Hit Rate: 0%</span>
+              </div>
+              <div class="cache-slots" id="cache-slots"></div>
+            </div>
+            <div class="cache-metrics">
+              <div class="mini-stat"><span>Last Lookup</span><strong id="cache-last">—</strong></div>
+              <div class="mini-stat"><span>Hits / Misses</span><strong id="cache-hm">0 / 0</strong></div>
+              <div class="mini-stat"><span>Avg Latency</span><strong id="cache-lat">—</strong></div>
+            </div>
+            <div class="row-between" style="margin-top:10px">
+              <span class="mono-dim" id="cache-note">Click any key above to simulate a read request.</span>
+              <button type="button" class="chip" id="cache-reset">Clear</button>
+            </div>
+          </div>
+
+          <!-- Sub-lab B: Distributed Weather Data Pipeline Tracer -->
+          <div id="arch-pane-pipeline" class="arch-pane" hidden>
+            <p class="lab-explain">
+              Interactive architecture walkthrough of my <strong>Distributed Weather Data Analytics</strong> project. Click any stage to see its role &amp; tradeoffs.
+            </p>
+            <div class="pipe-interactive" id="pipe-interactive">
+              <button type="button" class="pipe-stage active" data-pipe-idx="0">
+                <span>01</span><strong>Kafka</strong><small>Ingest</small>
+              </button>
+              <span class="pipe-sep">→</span>
+              <button type="button" class="pipe-stage" data-pipe-idx="1">
+                <span>02</span><strong>HDFS</strong><small>Store</small>
+              </button>
+              <span class="pipe-sep">→</span>
+              <button type="button" class="pipe-stage" data-pipe-idx="2">
+                <span>03</span><strong>PySpark</strong><small>Process</small>
+              </button>
+              <span class="pipe-sep">→</span>
+              <button type="button" class="pipe-stage" data-pipe-idx="3">
+                <span>04</span><strong>MLlib</strong><small>Predict</small>
+              </button>
+              <span class="pipe-sep">→</span>
+              <button type="button" class="pipe-stage" data-pipe-idx="4">
+                <span>05</span><strong>Streamlit</strong><small>Visualize</small>
+              </button>
+            </div>
+            <div class="pipe-detail" id="pipe-detail"></div>
+            <div class="row-between" style="margin-top:10px">
+              <span class="mono-dim" id="pipe-run-status">Trace a sample weather event end-to-end.</span>
+              <button type="button" class="btn btn-primary btn-sm" id="pipe-trace-btn">Trace Event →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact Footer -->
+    <footer class="footer section" id="contact">
+      <div class="footer-card reveal">
+        <div>
+          <p class="eyebrow">Contact</p>
+          <h2>Let's work together.</h2>
+          <p class="section-sub">
+            Open to SDE, Full-Stack, AI/ML, and Systems internships or full-time engineering roles.
+          </p>
+        </div>
+        <div class="footer-links" id="footer-links"></div>
+      </div>
+
+      <!-- Subtle Developer End Animation (build -> test -> ship) -->
+      <div class="dev-end-strip reveal" aria-label="Developer signature animation">
+        <div class="dev-code-stream" aria-hidden="true">
+          <span class="dev-chip"><code>const status = "open_to_work";</code></span>
+          <span class="dev-pipeline">
+            <span class="pipe-node done"><i></i>build</span>
+            <span class="pipe-line"></span>
+            <span class="pipe-node active"><i></i>test</span>
+            <span class="pipe-line"></span>
+            <span class="pipe-node ship"><i></i>deploy</span>
+          </span>
+          <span class="dev-cursor-line"><code>return &lt;Impact /&gt;;</code><span class="dev-caret"></span></span>
+        </div>
+      </div>
+
+      <div class="footer-meta">
+        <span id="footer-credit">NIT Delhi · B.Tech Computer Science &amp; Engineering</span>
+        <span>Press <kbd>⌘K</kbd> for quick actions</span>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Floating AI Assistant Button -->
+  <button id="ai-fab" class="ai-fab" type="button" aria-label="Open Portfolio Assistant">
+    <span>Ask AI</span>
+  </button>
+
+  <aside id="ai-drawer" class="ai-drawer" hidden aria-label="Portfolio Assistant">
+    <div class="ai-head">
+      <div>
+        <div class="ai-title">Portfolio Assistant</div>
+        <div class="ai-sub" id="ai-mode-label">Built-in Q&amp;A · Runs locally</div>
+      </div>
+      <div class="ai-head-btns">
+        <button id="ai-config-btn" type="button" class="chip" title="Optional Live LLM API">API</button>
+        <button id="ai-close" type="button" class="close-btn" aria-label="Close Assistant">×</button>
+      </div>
+    </div>
+
+    <div id="ai-api-panel" class="ai-api-panel" hidden>
+      <p class="mono-dim">Optional: connect any OpenAI-compatible chat endpoint (API key stays in session memory).</p>
+      <input id="ai-endpoint" type="url" placeholder="https://api.openai.com/v1/chat/completions" />
+      <input id="ai-model" type="text" placeholder="Model name (e.g. gpt-4o-mini)" />
+      <input id="ai-key" type="password" placeholder="API key (session only)" />
+      <div class="row-end">
+        <button id="ai-clear-api" type="button" class="chip">Use Built-in</button>
+        <button id="ai-save-api" type="button" class="btn btn-primary btn-sm">Save</button>
+      </div>
+    </div>
+
+    <div id="ai-messages" class="ai-messages"></div>
+
+    <div class="ai-suggestions">
+      <button type="button" data-ask="Give me a 30-second recruiter pitch">30s summary</button>
+      <button type="button" data-ask="What CSE coursework have you studied?">Coursework</button>
+      <button type="button" data-ask="Highlight your top skills and projects">Skills</button>
+      <button type="button" data-ask="Are you open to SDE or AI roles?">Roles</button>
+    </div>
+
+    <form id="ai-form" class="ai-form" autocomplete="off">
+      <input id="ai-input" type="text" placeholder="Ask about skills, projects, or courses..." aria-label="Ask Portfolio Assistant" />
+      <button type="submit" class="btn btn-primary btn-sm">Send</button>
+    </form>
+  </aside>
+
+  <!-- GitHub Sync & Profile Customizer Modal -->
+  <div id="sync-modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="sync-modal-title">
+    <div class="modal-backdrop" data-close-modal="sync-modal"></div>
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h3 id="sync-modal-title">Connect GitHub &amp; Profile</h3>
+        <button type="button" class="close-btn" data-close-modal="sync-modal" aria-label="Close">×</button>
+      </div>
+      <p class="modal-desc">
+        Loads your <strong>public</strong> GitHub repositories, stars, topics, and languages directly in the browser.
+        To make it permanent, set <code>githubUsername</code> in <code>data.js</code>.
+      </p>
+      <form id="sync-form" class="modal-form">
+        <label>
+          <span>GitHub Username</span>
+          <input id="sync-username" type="text" placeholder="e.g. octocat" autocomplete="off" />
+        </label>
+        <label>
+          <span>Display Name (optional)</span>
+          <input id="sync-name" type="text" placeholder="Leave blank to use GitHub name" />
+        </label>
+        <label>
+          <span>Email (optional)</span>
+          <input id="sync-email" type="email" placeholder="you@nitdelhi.ac.in" />
+        </label>
+        <div id="sync-feedback" class="sync-feedback" role="status"></div>
+        <div class="row-between">
+          <button type="button" id="sync-reset" class="chip">Reset</button>
+          <div class="row-gap">
+            <button type="button" class="btn btn-ghost btn-sm" data-close-modal="sync-modal">Cancel</button>
+            <button type="submit" class="btn btn-primary btn-sm" id="sync-submit">Sync Repos</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- LeetCode Sync Modal -->
+  <div id="lc-modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="lc-modal-title">
+    <div class="modal-backdrop" data-close-modal="lc-modal"></div>
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h3 id="lc-modal-title">Connect LeetCode Profile</h3>
+        <button type="button" class="close-btn" data-close-modal="lc-modal" aria-label="Close">×</button>
+      </div>
+      <p class="modal-desc">
+        Enter your public LeetCode username to fetch live solved counts, ranking, acceptance rate, and submission heatmap.
+      </p>
+      <form id="lc-form" class="modal-form">
+        <label>
+          <span>LeetCode Username</span>
+          <input id="lc-username-input" type="text" placeholder="e.g. your_leetcode_id" autocomplete="off" />
+        </label>
+        <div id="lc-feedback" class="sync-feedback" role="status"></div>
+        <div class="row-between">
+          <button type="button" id="lc-reset" class="chip">Clear</button>
+          <div class="row-gap">
+            <button type="button" class="btn btn-ghost btn-sm" data-close-modal="lc-modal">Cancel</button>
+            <button type="submit" class="btn btn-primary btn-sm" id="lc-submit">Sync Stats</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Built-in Printable Resume Preview Modal -->
+  <div id="resume-modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="resume-modal-title">
+    <div class="modal-backdrop" data-close-modal="resume-modal"></div>
+    <div class="modal-panel resume-modal-panel">
+      <div class="modal-head no-print">
+        <h3 id="resume-modal-title">Yash Sharma — Resume</h3>
+        <div class="row-gap">
+          <a href="assets/Yash_Sharma_Resume.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm nowrap">Open PDF ↗</a>
+          <a href="assets/Yash_Sharma_Resume.pdf" download="Yash_Sharma_Resume.pdf" class="btn btn-primary btn-sm nowrap">Download PDF ↓</a>
+          <button type="button" class="close-btn" data-close-modal="resume-modal" aria-label="Close">×</button>
+        </div>
+      </div>
+      <div id="resume-sheet" class="resume-sheet"></div>
+    </div>
+  </div>
+
+  <!-- Command Palette Modal (Ctrl+K) -->
+  <div id="palette-modal" class="modal" hidden role="dialog" aria-modal="true" aria-label="Quick actions">
+    <div class="modal-backdrop" data-close-modal="palette-modal"></div>
+    <div class="modal-panel palette-panel">
+      <input id="palette-input" type="text" placeholder="Jump to a section or action..." autocomplete="off" />
+      <ul id="palette-list" class="palette-list"></ul>
+    </div>
+  </div>
+
+  <!-- Subtle Notification Toast -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
