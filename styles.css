@@ -1820,6 +1820,601 @@ body.hero-ready .avatar-stage {
   gap: 5px;
 }
 
+/* Compact Academic Trajectory: Semester vs SGPA */
+.section-compact {
+  padding: 34px 0 18px;
+}
+
+.sgpa-card {
+  position: relative;
+  overflow: hidden;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 22px;
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.sgpa-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 12%;
+  right: 12%;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent, var(--accent-2), transparent);
+  opacity: 0.45;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.sgpa-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    320px circle at var(--mx, -400px) var(--my, -400px),
+    color-mix(in srgb, var(--accent-2) 9%, transparent),
+    transparent 65%
+  );
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+}
+
+.sgpa-card:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-md);
+}
+.sgpa-card:hover::before { opacity: 0.9; }
+.sgpa-card:hover::after { opacity: 1; }
+
+.sgpa-head {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.sgpa-title-group .eyebrow {
+  margin-bottom: 3px;
+}
+
+.sgpa-heading {
+  font-family: var(--font-display);
+  font-size: clamp(1.22rem, 2.2vw, 1.5rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.18;
+  margin: 0;
+}
+
+.sgpa-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sgpa-seg {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+}
+
+.sgpa-seg-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 4px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.sgpa-seg-btn:hover { color: var(--text); }
+.sgpa-seg-btn.active {
+  background: var(--accent);
+  color: var(--accent-fg);
+  box-shadow: var(--shadow-sm);
+}
+
+.sgpa-scale-btn,
+.sgpa-replay-btn {
+  font-size: 0.74rem;
+  padding: 5px 10px;
+}
+
+.sgpa-scale-btn.active {
+  background: var(--accent-tint);
+  border-color: var(--accent-2);
+  color: var(--accent-2);
+}
+
+.sgpa-replay-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.sgpa-replay-btn svg {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sgpa-replay-btn:hover svg,
+.sgpa-replay-btn.spinning svg {
+  transform: rotate(-180deg);
+}
+
+.sgpa-kpis {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.sgpa-kpi {
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.sgpa-kpi:hover {
+  border-color: var(--border-strong);
+  transform: translateY(-1px);
+}
+
+.sgpa-kpi-lbl {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.sgpa-kpi-val {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 2px;
+}
+
+.sgpa-kpi-val strong {
+  font-family: var(--font-display);
+  font-size: 1.24rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  line-height: 1.2;
+}
+
+.sgpa-kpi-meta {
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  color: var(--muted);
+}
+
+.sgpa-delta {
+  font-family: var(--font-mono);
+  font-size: 0.67rem;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.sgpa-delta.up {
+  color: var(--ok);
+  background: color-mix(in srgb, var(--ok) 13%, transparent);
+}
+
+.sgpa-delta.down {
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+}
+
+.sgpa-delta.flat {
+  color: var(--muted);
+  background: color-mix(in srgb, var(--muted) 12%, transparent);
+}
+
+.sgpa-chart-stage {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 228px;
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--accent-2) 3%, var(--bg-subtle)) 0%,
+    var(--bg-elev) 82%
+  );
+  user-select: none;
+  touch-action: pan-y;
+}
+
+.sgpa-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.sgpa-svg.is-narrow .sgpa-node-val,
+.sgpa-svg.is-narrow .sgpa-bar-val {
+  font-size: 8.8px;
+}
+
+.sgpa-avg-pill {
+  fill: var(--bg-elev);
+  stroke: var(--border-strong);
+  stroke-width: 1;
+}
+
+.sgpa-avg-tag {
+  font-family: var(--font-mono);
+  font-size: 9.3px;
+  font-weight: 600;
+  fill: var(--text);
+  font-variant-numeric: tabular-nums;
+  transition: opacity 0.35s ease;
+}
+
+.sgpa-svg.is-narrow .sgpa-avg-tag {
+  font-size: 8.4px;
+}
+
+.sgpa-grid-line {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+.sgpa-baseline {
+  stroke: var(--border-strong);
+  stroke-width: 1.1;
+}
+
+.sgpa-axis-label {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  fill: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.sgpa-x-label {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  fill: var(--muted);
+  transition: fill 0.16s ease;
+}
+
+.sgpa-x-label.active {
+  fill: var(--accent-2);
+  font-weight: 600;
+}
+
+.sgpa-avg-line {
+  stroke: var(--muted);
+  stroke-width: 1.25;
+  stroke-dasharray: 4 4;
+  transition: opacity 0.35s ease;
+}
+
+.sgpa-curve-glow {
+  fill: none;
+  stroke: var(--accent-2);
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.14;
+}
+
+.sgpa-curve {
+  fill: none;
+  stroke: var(--accent-2);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sgpa-crosshair {
+  stroke: var(--accent-2);
+  stroke-width: 1.15;
+  stroke-dasharray: 3 3;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+
+.sgpa-crosshair.show {
+  opacity: 0.55;
+}
+
+.sgpa-node-hit {
+  fill: transparent;
+  cursor: pointer;
+}
+
+.sgpa-node-halo {
+  fill: var(--accent-2);
+  opacity: 0;
+  pointer-events: none;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity 0.18s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sgpa-node-dot {
+  fill: var(--bg-elev);
+  stroke: var(--accent-2);
+  stroke-width: 2.4;
+  pointer-events: none;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), fill 0.18s ease, opacity 0.2s ease;
+}
+
+.sgpa-node-group.revealed .sgpa-node-dot {
+  animation: sgpaNodePop 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.sgpa-node-group.active .sgpa-node-halo {
+  opacity: 0.22;
+  transform: scale(1.65);
+}
+
+.sgpa-node-group.active .sgpa-node-dot {
+  fill: var(--accent-2);
+  transform: scale(1.32);
+}
+
+.sgpa-node-group.dimmed .sgpa-node-dot {
+  opacity: 0.45;
+}
+
+.sgpa-node-val {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  fill: var(--text);
+  font-variant-numeric: tabular-nums;
+  paint-order: stroke fill;
+  stroke: var(--bg-elev);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  pointer-events: none;
+  transition: opacity 0.25s ease, fill 0.16s ease;
+}
+
+.sgpa-node-val.active {
+  fill: var(--accent-2);
+}
+
+.sgpa-peak-pulse {
+  fill: none;
+  stroke: var(--accent-2);
+  stroke-width: 1.8;
+  opacity: 0;
+  pointer-events: none;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.sgpa-svg.is-complete .sgpa-peak-pulse {
+  animation: sgpaBeacon 2.6s ease-out infinite;
+}
+
+.sgpa-lead-dot {
+  fill: var(--accent-2);
+  stroke: var(--bg-elev);
+  stroke-width: 2;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.sgpa-bar {
+  cursor: pointer;
+  transition: opacity 0.18s ease;
+}
+
+.sgpa-bar.dimmed {
+  opacity: 0.42;
+}
+
+.sgpa-bar-val {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  fill: var(--text);
+  font-variant-numeric: tabular-nums;
+  paint-order: stroke fill;
+  stroke: var(--bg-elev);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  pointer-events: none;
+  transition: opacity 0.22s ease, fill 0.16s ease;
+}
+
+.sgpa-bar-val.active {
+  fill: var(--accent-2);
+}
+
+.sgpa-tooltip {
+  position: absolute;
+  z-index: 10;
+  min-width: 158px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--bg-elev) 95%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-md);
+  pointer-events: none;
+  transition: left 0.14s cubic-bezier(0.22, 1, 0.36, 1), top 0.14s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.14s ease;
+}
+
+.sgpa-tt-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--muted);
+  margin-bottom: 3px;
+}
+
+.sgpa-tt-tag {
+  font-size: 0.62rem;
+  font-weight: 600;
+  color: var(--accent-2);
+  background: var(--accent-tint);
+  padding: 1px 6px;
+  border-radius: 999px;
+}
+
+.sgpa-tt-score {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sgpa-tt-score strong {
+  font-family: var(--font-display);
+  font-size: 1.18rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  line-height: 1.1;
+}
+
+.sgpa-tt-score small {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--muted);
+}
+
+.sgpa-tt-meta {
+  margin-top: 5px;
+  padding-top: 5px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  color: var(--muted);
+}
+
+.sgpa-foot {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.sgpa-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sgpa-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  appearance: none;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
+}
+
+.sgpa-pill:hover {
+  border-color: var(--border-strong);
+  color: var(--text);
+  transform: translateY(-1px);
+}
+
+.sgpa-pill.active {
+  border-color: var(--accent-2);
+  background: var(--accent-tint);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.sgpa-pill-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+.sgpa-pill-dot.up { background: var(--ok); }
+.sgpa-pill-dot.down { background: var(--danger); }
+.sgpa-pill-dot.peak {
+  background: var(--accent-2);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-2) 25%, transparent);
+}
+
+.sgpa-readout {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.sgpa-readout strong {
+  color: var(--text);
+}
+
+@keyframes sgpaNodePop {
+  0% { transform: scale(0.1); opacity: 0; }
+  62% { transform: scale(1.28); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes sgpaBeacon {
+  0% { transform: scale(1); opacity: 0.65; }
+  100% { transform: scale(2.85); opacity: 0; }
+}
+
 /* LeetCode Activity */
 .lc-layout {
   display: grid;
@@ -3210,8 +3805,15 @@ body.hero-ready .avatar-stage {
   .menu-toggle { display: flex; }
 }
 
+@media (max-width: 760px) {
+  .sgpa-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
 @media (max-width: 600px) {
   .section { padding-top: 64px; }
+  .section-compact { padding-top: 28px; }
+  .sgpa-card { padding: 16px; }
+  .sgpa-chart-stage { height: 204px; }
   .hero { padding-top: 48px; }
   .xp-pill .xp-sep,
   .xp-pill #xp-value,

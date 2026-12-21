@@ -179,6 +179,19 @@ window.PORTFOLIO_DATA = {
     }
   ],
 
+  /**
+   * Semester-wise SGPA trajectory (NIT Delhi B.Tech CSE)
+   */
+  sgpaTrajectory: [
+    { semester: 1, sgpa: 6.5 },
+    { semester: 2, sgpa: 6.3 },
+    { semester: 3, sgpa: 6.2 },
+    { semester: 4, sgpa: 6.25 },
+    { semester: 5, sgpa: 7.0 },
+    { semester: 6, sgpa: 7.01 },
+    { semester: 7, sgpa: 7.85 }
+  ],
+
   highlights: [
     {
       tag: "Competitive Programming",

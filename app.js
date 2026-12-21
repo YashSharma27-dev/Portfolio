@@ -438,7 +438,7 @@
     let rx = -100, ry = -100;
     let visible = false;
 
-    const spotlightSel = ".hero-card, .skill-card, .project-card, .course-node, .game-card, .footer-card, .live-strip, .lc-card, .resume-card";
+    const spotlightSel = ".hero-card, .skill-card, .project-card, .course-node, .game-card, .footer-card, .live-strip, .lc-card, .resume-card, .sgpa-card";
     const tiltSel = ".hero-card, .skill-card, .project-card, .game-card";
     const hoverSel = "a, button, input, .skill-card, .project-card, .course-node";
     let activeTilt = null;
@@ -546,7 +546,7 @@
   let itemObserver = null;
 
   function observeRevealItems() {
-    const items = document.querySelectorAll(".skill-card, .project-card, .course-node, .game-card, .lc-card, .resume-card");
+    const items = document.querySelectorAll(".skill-card, .project-card, .course-node, .game-card, .lc-card, .resume-card, .sgpa-card");
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduced) {
       items.forEach((el) => el.classList.add("reveal-item", "in-view"));
@@ -1061,6 +1061,782 @@
     }
   }
 
+  /* ---------------- Semester vs SGPA Interactive Chart ---------------- */
+  function initSgpaChart() {
+    const raw = Array.isArray(DATA.sgpaTrajectory) ? DATA.sgpaTrajectory : [];
+    const svg = $("sgpa-svg");
+    const stage = $("sgpa-chart-stage");
+    const tooltip = $("sgpa-tooltip");
+    const pillsEl = $("sgpa-pills");
+    const readoutEl = $("sgpa-readout");
+    const scaleBtn = $("sgpa-scale-toggle");
+    const replayBtn = $("sgpa-replay");
+    const card = $("sgpa-card");
+    if (!svg || !stage || !raw.length) return;
+
+    const points = raw.map((d, i) => ({
+      semester: Number(d.semester),
+      sgpa: Number(d.sgpa),
+      delta: i === 0 ? 0 : Number((d.sgpa - raw[i - 1].sgpa).toFixed(2))
+    }));
+
+    const n = points.length;
+    const avg = points.reduce((s, p) => s + p.sgpa, 0) / n;
+    const first = points[0];
+    const last = points[n - 1];
+    const overallGain = last.sgpa - first.sgpa;
+    const overallPct = first.sgpa > 0 ? (overallGain / first.sgpa) * 100 : 0;
+
+    let minIdx = 0;
+    let maxIdx = 0;
+    points.forEach((p, i) => {
+      if (p.sgpa < points[minIdx].sgpa) minIdx = i;
+      if (p.sgpa > points[maxIdx].sgpa) maxIdx = i;
+    });
+
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const SVG_NS = "http://www.w3.org/2000/svg";
+
+    const chartState = {
+      mode: "line",       // "line" | "bar"
+      fullScale: false,   // false: [5.5, 8.5], true: [0, 10]
+      yMin: 5.5,
+      yMax: 8.5,
+      activeIdx: null,
+      pinnedIdx: n - 1,
+      hasAnimated: false,
+      animRaf: 0,
+      width: 0,
+      height: 0
+    };
+
+    const setEl = (tag, attrs = {}) => {
+      const el = document.createElementNS(SVG_NS, tag);
+      for (const [k, v] of Object.entries(attrs)) {
+        el.setAttribute(k, String(v));
+      }
+      return el;
+    };
+
+    const fmtSigned = (v, digits = 2) => `${v >= 0 ? "+" : ""}${v.toFixed(digits)}`;
+
+    function getStatusTag(idx) {
+      if (idx === maxIdx) return "Peak";
+      if (idx === 0) return "Baseline";
+      if (idx === minIdx) return "Trough";
+      if (points[idx - 1].sgpa < 7 && points[idx].sgpa >= 7) return "Crossed 7.0";
+      if (points[idx].delta > 0.05) return "Rising";
+      if (points[idx].delta < -0.05) return "Dip";
+      return "Steady";
+    }
+
+    function animateKpis() {
+      const latestEl = $("sgpa-kpi-latest");
+      const stepEl = $("sgpa-kpi-step");
+      const peakEl = $("sgpa-kpi-peak");
+      const peakSemEl = $("sgpa-kpi-peak-sem");
+      const avgEl = $("sgpa-kpi-avg");
+      const countEl = $("sgpa-kpi-count");
+      const gainEl = $("sgpa-kpi-gain");
+      const pctEl = $("sgpa-kpi-pct");
+
+      if (peakSemEl) peakSemEl.textContent = `Sem ${points[maxIdx].semester}`;
+      if (countEl) countEl.textContent = `${n} sems`;
+      if (stepEl) {
+        stepEl.textContent = fmtSigned(last.delta);
+        stepEl.className = `sgpa-delta ${last.delta > 0 ? "up" : last.delta < 0 ? "down" : "flat"}`;
+      }
+      if (pctEl) {
+        pctEl.textContent = `${overallPct >= 0 ? "+" : ""}${overallPct.toFixed(1)}%`;
+        pctEl.className = `sgpa-delta ${overallPct > 0 ? "up" : overallPct < 0 ? "down" : "flat"}`;
+      }
+
+      if (reduced) {
+        if (latestEl) latestEl.textContent = last.sgpa.toFixed(2);
+        if (peakEl) peakEl.textContent = points[maxIdx].sgpa.toFixed(2);
+        if (avgEl) avgEl.textContent = avg.toFixed(2);
+        if (gainEl) gainEl.textContent = fmtSigned(overallGain);
+        return;
+      }
+
+      const start = performance.now();
+      const dur = 820;
+      const tick = (now) => {
+        const t = Math.min(1, (now - start) / dur);
+        const e = 1 - Math.pow(1 - t, 3);
+        if (latestEl) latestEl.textContent = (last.sgpa * e).toFixed(2);
+        if (peakEl) peakEl.textContent = (points[maxIdx].sgpa * e).toFixed(2);
+        if (avgEl) avgEl.textContent = (avg * e).toFixed(2);
+        if (gainEl) gainEl.textContent = fmtSigned(overallGain * e);
+        if (t < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
+
+    function updateReadout(idx) {
+      if (!readoutEl) return;
+      const p = points[idx];
+      if (!p) return;
+      const vsAvg = p.sgpa - avg;
+      const deltaTxt = idx === 0
+        ? "baseline semester"
+        : `${fmtSigned(p.delta)} vs Sem ${points[idx - 1].semester}`;
+      readoutEl.innerHTML =
+        `<strong>Sem ${p.semester}: ${p.sgpa.toFixed(2)}</strong> · ${esc(deltaTxt)} · ${esc(fmtSigned(vsAvg))} vs avg`;
+    }
+
+    function renderPills() {
+      if (!pillsEl) return;
+      pillsEl.innerHTML = points
+        .map((p, i) => {
+          const dotCls = i === maxIdx ? "peak" : i === 0 ? "" : p.delta > 0 ? "up" : p.delta < 0 ? "down" : "";
+          const active = (chartState.activeIdx ?? chartState.pinnedIdx) === i;
+          return `<button type="button" class="sgpa-pill ${active ? "active" : ""}" data-sgpa-idx="${i}" aria-pressed="${chartState.pinnedIdx === i}">
+            <span class="sgpa-pill-dot ${dotCls}" aria-hidden="true"></span>
+            <span>S${p.semester}</span>
+            <span>${p.sgpa.toFixed(2)}</span>
+          </button>`;
+        })
+        .join("");
+
+      pillsEl.querySelectorAll(".sgpa-pill").forEach((btn) => {
+        const idx = Number(btn.dataset.sgpaIdx);
+        btn.addEventListener("pointerenter", () => setHighlight(idx, true));
+        btn.addEventListener("pointerleave", () => setHighlight(null, false));
+        btn.addEventListener("focus", () => setHighlight(idx, true));
+        btn.addEventListener("blur", () => setHighlight(null, false));
+        btn.addEventListener("click", () => {
+          chartState.pinnedIdx = idx;
+          setHighlight(idx, true);
+          syncPills();
+          updateReadout(idx);
+          beep(440 + idx * 35, 0.028, "triangle", 0.015);
+        });
+      });
+    }
+
+    function syncPills() {
+      if (!pillsEl) return;
+      const focusIdx = chartState.activeIdx ?? chartState.pinnedIdx;
+      pillsEl.querySelectorAll(".sgpa-pill").forEach((btn) => {
+        const idx = Number(btn.dataset.sgpaIdx);
+        btn.classList.toggle("active", idx === focusIdx);
+        btn.setAttribute("aria-pressed", String(idx === chartState.pinnedIdx));
+      });
+    }
+
+    // Fritsch-Carlson monotone cubic Hermite spline (prevents overshoot)
+    function buildMonotonePath(coords) {
+      const len = coords.length;
+      if (len === 0) return "";
+      if (len === 1) return `M ${coords[0].x.toFixed(2)} ${coords[0].y.toFixed(2)}`;
+      const m = [];
+      for (let i = 0; i < len - 1; i++) {
+        m.push((coords[i + 1].y - coords[i].y) / (coords[i + 1].x - coords[i].x));
+      }
+      const d = new Array(len).fill(0);
+      d[0] = m[0];
+      d[len - 1] = m[len - 2];
+      for (let i = 1; i < len - 1; i++) {
+        d[i] = m[i - 1] * m[i] <= 0 ? 0 : (m[i - 1] + m[i]) / 2;
+      }
+      for (let i = 0; i < len - 1; i++) {
+        if (Math.abs(m[i]) < 1e-9) {
+          d[i] = 0;
+          d[i + 1] = 0;
+        } else {
+          const a = d[i] / m[i];
+          const b = d[i + 1] / m[i];
+          const s = a * a + b * b;
+          if (s > 9) {
+            const tau = 3 / Math.sqrt(s);
+            d[i] = tau * a * m[i];
+            d[i + 1] = tau * b * m[i];
+          }
+        }
+      }
+      let path = `M ${coords[0].x.toFixed(2)} ${coords[0].y.toFixed(2)}`;
+      for (let i = 0; i < len - 1; i++) {
+        const dx = (coords[i + 1].x - coords[i].x) / 3;
+        const cp1x = coords[i].x + dx;
+        const cp1y = coords[i].y + d[i] * dx;
+        const cp2x = coords[i + 1].x - dx;
+        const cp2y = coords[i + 1].y - d[i + 1] * dx;
+        path += ` C ${cp1x.toFixed(2)} ${cp1y.toFixed(2)}, ${cp2x.toFixed(2)} ${cp2y.toFixed(2)}, ${coords[i + 1].x.toFixed(2)} ${coords[i + 1].y.toFixed(2)}`;
+      }
+      return path;
+    }
+
+    function getMetrics() {
+      const w = Math.max(280, Math.round(stage.clientWidth || 720));
+      const h = Math.max(190, Math.round(stage.clientHeight || 228));
+      const narrow = w < 500;
+      const pad = { top: 28, right: narrow ? 56 : 70, bottom: 32, left: narrow ? 36 : 46 };
+      const plotW = w - pad.left - pad.right;
+      const plotH = h - pad.top - pad.bottom;
+      const bottom = pad.top + plotH;
+      const span = Math.max(0.1, chartState.yMax - chartState.yMin);
+      const yOf = (val) => pad.top + (1 - (val - chartState.yMin) / span) * plotH;
+      const xOf = (idx) => {
+        if (chartState.mode === "bar") {
+          const step = plotW / n;
+          return pad.left + step * idx + step / 2;
+        }
+        return n === 1 ? pad.left + plotW / 2 : pad.left + (plotW * idx) / (n - 1);
+      };
+      const coords = points.map((p, i) => ({ x: xOf(i), y: yOf(p.sgpa), p, i }));
+      return { w, h, narrow, pad, plotW, plotH, bottom, yOf, xOf, coords };
+    }
+
+    function getTicks() {
+      return chartState.fullScale
+        ? [0, 2, 4, 6, 8, 10]
+        : [5.5, 6.0, 6.5, 7.0, 7.5, 8.0, 8.5];
+    }
+
+    // Stored references for snappy hover/crosshair updates without rebuilding SVG
+    let refs = {
+      coords: [],
+      metrics: null,
+      crosshair: null,
+      xLabels: [],
+      nodeGroups: [],
+      nodeVals: [],
+      bars: [],
+      barVals: []
+    };
+
+    function showTooltip(idx) {
+      if (!tooltip || !refs.coords[idx] || !refs.metrics) return;
+      const { x, y, p } = refs.coords[idx];
+      const { w, h } = refs.metrics;
+      const vsAvg = p.sgpa - avg;
+      const dCls = idx === 0 ? "flat" : p.delta > 0 ? "up" : p.delta < 0 ? "down" : "flat";
+      const dTxt = idx === 0 ? "Baseline" : `${fmtSigned(p.delta)} vs S${points[idx - 1].semester}`;
+      tooltip.innerHTML = `
+        <div class="sgpa-tt-top">
+          <span>Semester ${p.semester}</span>
+          <span class="sgpa-tt-tag">${esc(getStatusTag(idx))}</span>
+        </div>
+        <div class="sgpa-tt-score">
+          <strong>${p.sgpa.toFixed(2)}</strong>
+          <small>/ 10.00</small>
+        </div>
+        <div class="sgpa-tt-meta">
+          <span class="sgpa-delta ${dCls}">${esc(dTxt)}</span>
+          <span>${esc(fmtSigned(vsAvg))} avg</span>
+        </div>
+      `;
+      tooltip.hidden = false;
+      const tw = tooltip.offsetWidth || 164;
+      const th = tooltip.offsetHeight || 76;
+      const left = Math.min(Math.max(8, x - tw / 2), w - tw - 8);
+      const topAbove = y - th - 14;
+      const top = topAbove >= 8 ? topAbove : Math.min(h - th - 8, y + 16);
+      tooltip.style.left = `${left}px`;
+      tooltip.style.top = `${top}px`;
+    }
+
+    function setHighlight(idx, showTip) {
+      chartState.activeIdx = idx;
+      if (refs.crosshair) {
+        if (idx !== null && refs.coords[idx]) {
+          refs.crosshair.setAttribute("x1", refs.coords[idx].x.toFixed(2));
+          refs.crosshair.setAttribute("x2", refs.coords[idx].x.toFixed(2));
+          refs.crosshair.classList.add("show");
+        } else {
+          refs.crosshair.classList.remove("show");
+        }
+      }
+      refs.xLabels.forEach((lbl, i) => lbl.classList.toggle("active", idx === i));
+      refs.nodeGroups.forEach((g, i) => {
+        g.classList.toggle("active", idx === i);
+        g.classList.toggle("dimmed", idx !== null && idx !== i);
+      });
+      refs.nodeVals.forEach((t, i) => t.classList.toggle("active", idx === i));
+      refs.bars.forEach((b, i) => b.classList.toggle("dimmed", idx !== null && idx !== i));
+      refs.barVals.forEach((t, i) => t.classList.toggle("active", idx === i));
+
+      if (showTip && idx !== null) {
+        showTooltip(idx);
+        updateReadout(idx);
+      } else {
+        if (tooltip) tooltip.hidden = true;
+        updateReadout(chartState.pinnedIdx);
+      }
+      syncPills();
+    }
+
+    function cancelAnim() {
+      if (chartState.animRaf) {
+        cancelAnimationFrame(chartState.animRaf);
+        chartState.animRaf = 0;
+      }
+    }
+
+    function renderChart(animate = false) {
+      cancelAnim();
+      const metrics = getMetrics();
+      const { w, h, narrow, pad, plotW, plotH, bottom, yOf, coords } = metrics;
+      chartState.width = w;
+      chartState.height = h;
+      svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+      svg.setAttribute("width", String(w));
+      svg.setAttribute("height", String(h));
+      svg.classList.toggle("is-narrow", narrow);
+      svg.classList.remove("is-complete");
+      svg.innerHTML = "";
+      if (tooltip) tooltip.hidden = true;
+
+      const doAnim = animate && !reduced;
+
+      // Defs: gradients + clipPath
+      const defs = setEl("defs");
+      const areaGrad = setEl("linearGradient", { id: "sgpa-area-grad", x1: "0", y1: "0", x2: "0", y2: "1" });
+      areaGrad.appendChild(setEl("stop", { offset: "0%", "stop-color": "var(--accent-2)", "stop-opacity": "0.24" }));
+      areaGrad.appendChild(setEl("stop", { offset: "100%", "stop-color": "var(--accent-2)", "stop-opacity": "0.01" }));
+      defs.appendChild(areaGrad);
+
+      const barGrad = setEl("linearGradient", { id: "sgpa-bar-grad", x1: "0", y1: "0", x2: "0", y2: "1" });
+      barGrad.appendChild(setEl("stop", { offset: "0%", "stop-color": "var(--accent-2)", "stop-opacity": "0.95" }));
+      barGrad.appendChild(setEl("stop", { offset: "100%", "stop-color": "var(--accent-2)", "stop-opacity": "0.35" }));
+      defs.appendChild(barGrad);
+
+      const clip = setEl("clipPath", { id: "sgpa-reveal-clip" });
+      const clipRect = setEl("rect", {
+        x: pad.left - 4,
+        y: 0,
+        width: doAnim ? 0 : plotW + 12,
+        height: h
+      });
+      clip.appendChild(clipRect);
+      defs.appendChild(clip);
+      svg.appendChild(defs);
+
+      // Horizontal gridlines & Y labels
+      const gridG = setEl("g");
+      const ticks = getTicks();
+      ticks.forEach((tv) => {
+        const yy = yOf(tv);
+        if (yy < pad.top - 2 || yy > bottom + 2) return;
+        const isBase = Math.abs(tv - chartState.yMin) < 0.01;
+        gridG.appendChild(
+          setEl("line", {
+            x1: pad.left,
+            y1: yy.toFixed(2),
+            x2: w - pad.right,
+            y2: yy.toFixed(2),
+            class: isBase ? "sgpa-baseline" : "sgpa-grid-line"
+          })
+        );
+        const lbl = setEl("text", {
+          x: pad.left - 8,
+          y: (yy + 3.5).toFixed(2),
+          "text-anchor": "end",
+          class: "sgpa-axis-label"
+        });
+        lbl.textContent = chartState.fullScale ? tv.toFixed(0) : tv.toFixed(1);
+        gridG.appendChild(lbl);
+      });
+      svg.appendChild(gridG);
+
+      // Average reference line with right-gutter axis pill (never collides with curve, bars, or labels)
+      const avgY = yOf(avg);
+      const avgG = setEl("g", { opacity: doAnim ? "0" : "1" });
+      avgG.style.transition = "opacity 0.45s ease";
+      avgG.appendChild(
+        setEl("line", {
+          x1: pad.left,
+          y1: avgY.toFixed(2),
+          x2: w - pad.right,
+          y2: avgY.toFixed(2),
+          class: "sgpa-avg-line"
+        })
+      );
+      const avgText = `Avg ${avg.toFixed(2)}`;
+      const pillW = narrow ? 50 : 60;
+      const pillH = 17;
+      const pillX = w - pad.right + 5;
+      const pillY = Math.max(4, Math.min(h - pillH - 4, avgY - pillH / 2));
+      avgG.appendChild(
+        setEl("rect", {
+          x: pillX.toFixed(2),
+          y: pillY.toFixed(2),
+          width: pillW,
+          height: pillH,
+          rx: 5,
+          class: "sgpa-avg-pill"
+        })
+      );
+      const avgTag = setEl("text", {
+        x: (pillX + pillW / 2).toFixed(2),
+        y: (pillY + 11.7).toFixed(2),
+        "text-anchor": "middle",
+        class: "sgpa-avg-tag"
+      });
+      avgTag.textContent = avgText;
+      avgG.appendChild(avgTag);
+      svg.appendChild(avgG);
+
+      // Crosshair line
+      const crosshair = setEl("line", {
+        x1: coords[n - 1].x.toFixed(2),
+        y1: pad.top,
+        x2: coords[n - 1].x.toFixed(2),
+        y2: bottom.toFixed(2),
+        class: "sgpa-crosshair"
+      });
+      svg.appendChild(crosshair);
+
+      // X-axis semester labels
+      const xLabels = coords.map((c) => {
+        const t = setEl("text", {
+          x: c.x.toFixed(2),
+          y: (bottom + 20).toFixed(2),
+          "text-anchor": "middle",
+          class: "sgpa-x-label"
+        });
+        t.textContent = narrow ? `S${c.p.semester}` : `Sem ${c.p.semester}`;
+        svg.appendChild(t);
+        return t;
+      });
+
+      const nodeGroups = [];
+      const nodeVals = [];
+      const bars = [];
+      const barVals = [];
+
+      if (chartState.mode === "line") {
+        const lineD = buildMonotonePath(coords);
+        const areaD = `${lineD} L ${coords[n - 1].x.toFixed(2)} ${bottom.toFixed(2)} L ${coords[0].x.toFixed(2)} ${bottom.toFixed(2)} Z`;
+
+        const areaPath = setEl("path", {
+          d: areaD,
+          fill: "url(#sgpa-area-grad)",
+          "clip-path": "url(#sgpa-reveal-clip)"
+        });
+        svg.appendChild(areaPath);
+
+        const glowPath = setEl("path", {
+          d: lineD,
+          class: "sgpa-curve-glow",
+          "clip-path": "url(#sgpa-reveal-clip)"
+        });
+        svg.appendChild(glowPath);
+
+        const linePath = setEl("path", { d: lineD, class: "sgpa-curve" });
+        svg.appendChild(linePath);
+
+        const totalLen = linePath.getTotalLength();
+        if (doAnim) {
+          linePath.style.strokeDasharray = `${totalLen}`;
+          linePath.style.strokeDashoffset = `${totalLen}`;
+        }
+
+        // Data points
+        coords.forEach((c, i) => {
+          const g = setEl("g", { class: doAnim ? "sgpa-node-group" : "sgpa-node-group revealed" });
+          const halo = setEl("circle", { cx: c.x.toFixed(2), cy: c.y.toFixed(2), r: "8", class: "sgpa-node-halo" });
+          g.appendChild(halo);
+          if (i === maxIdx) {
+            g.appendChild(setEl("circle", { cx: c.x.toFixed(2), cy: c.y.toFixed(2), r: "5", class: "sgpa-peak-pulse" }));
+          }
+          const dot = setEl("circle", {
+            cx: c.x.toFixed(2),
+            cy: c.y.toFixed(2),
+            r: i === maxIdx ? "5" : "4.2",
+            class: "sgpa-node-dot"
+          });
+          if (doAnim) dot.style.opacity = "0";
+          g.appendChild(dot);
+
+          const labelOffsetY = (i === minIdx) ? 17 : -11;
+          const valLbl = setEl("text", {
+            x: c.x.toFixed(2),
+            y: Math.max(13, c.y + labelOffsetY).toFixed(2),
+            "text-anchor": "middle",
+            class: "sgpa-node-val",
+            opacity: doAnim ? "0" : "1"
+          });
+          valLbl.textContent = c.p.sgpa.toFixed(2);
+          g.appendChild(valLbl);
+
+          const hit = setEl("circle", { cx: c.x.toFixed(2), cy: c.y.toFixed(2), r: "16", class: "sgpa-node-hit" });
+          g.appendChild(hit);
+
+          svg.appendChild(g);
+          nodeGroups.push(g);
+          nodeVals.push(valLbl);
+        });
+
+        const leadDot = setEl("circle", {
+          cx: coords[0].x.toFixed(2),
+          cy: coords[0].y.toFixed(2),
+          r: "4.8",
+          class: "sgpa-lead-dot",
+          opacity: doAnim ? "1" : "0"
+        });
+        svg.appendChild(leadDot);
+
+        if (doAnim) {
+          const revealed = new Array(n).fill(false);
+          const start = performance.now();
+          const dur = 1150;
+          const step = (now) => {
+            const t = Math.min(1, (now - start) / dur);
+            const e = 1 - Math.pow(1 - t, 3);
+            const pt = linePath.getPointAtLength(e * totalLen);
+            linePath.style.strokeDashoffset = `${totalLen * (1 - e)}`;
+            clipRect.setAttribute("width", String(Math.max(0, pt.x - (pad.left - 4))));
+            leadDot.setAttribute("cx", pt.x.toFixed(2));
+            leadDot.setAttribute("cy", pt.y.toFixed(2));
+
+            if (t >= 0.38) avgG.setAttribute("opacity", "1");
+
+            coords.forEach((c, i) => {
+              if (!revealed[i] && (pt.x >= c.x - 1.5 || t >= 0.99)) {
+                revealed[i] = true;
+                nodeGroups[i].classList.add("revealed");
+                const dot = nodeGroups[i].querySelector(".sgpa-node-dot");
+                if (dot) dot.style.opacity = "1";
+                nodeVals[i].setAttribute("opacity", "1");
+              }
+            });
+
+            if (t < 1) {
+              chartState.animRaf = requestAnimationFrame(step);
+            } else {
+              clipRect.setAttribute("width", String(plotW + 12));
+              leadDot.setAttribute("opacity", "0");
+              svg.classList.add("is-complete");
+              chartState.animRaf = 0;
+            }
+          };
+          chartState.animRaf = requestAnimationFrame(step);
+        } else {
+          svg.classList.add("is-complete");
+        }
+      } else {
+        // Bars mode
+        const step = plotW / n;
+        const barW = Math.min(54, Math.max(18, step * 0.56));
+        const barRefs = [];
+
+        coords.forEach((c, i) => {
+          const targetH = Math.max(2, bottom - c.y);
+          const x = c.x - barW / 2;
+          const rect = setEl("rect", {
+            x: x.toFixed(2),
+            y: (doAnim ? bottom : c.y).toFixed(2),
+            width: barW.toFixed(2),
+            height: (doAnim ? 0 : targetH).toFixed(2),
+            rx: "7",
+            ry: "7",
+            fill: "url(#sgpa-bar-grad)",
+            class: "sgpa-bar"
+          });
+          if (i === maxIdx) {
+            rect.setAttribute("stroke", "var(--accent-2)");
+            rect.setAttribute("stroke-width", "1.4");
+          }
+          svg.appendChild(rect);
+
+          const valLbl = setEl("text", {
+            x: c.x.toFixed(2),
+            y: Math.max(13, c.y - 8).toFixed(2),
+            "text-anchor": "middle",
+            class: "sgpa-bar-val",
+            opacity: doAnim ? "0" : "1"
+          });
+          valLbl.textContent = c.p.sgpa.toFixed(2);
+          svg.appendChild(valLbl);
+
+          bars.push(rect);
+          barVals.push(valLbl);
+          barRefs.push({ rect, valLbl, targetY: c.y, targetH, delay: i * 55 });
+        });
+
+        if (doAnim) {
+          avgG.setAttribute("opacity", "1");
+          const start = performance.now();
+          const barDur = 540;
+          const totalDur = barDur + (n - 1) * 55;
+          const stepBars = (now) => {
+            const elapsed = now - start;
+            barRefs.forEach((br) => {
+              const local = Math.max(0, Math.min(1, (elapsed - br.delay) / barDur));
+              // subtle spring overshoot easeOutBack-lite
+              const c1 = 0.9;
+              const e = local === 1 ? 1 : 1 + (c1 + 1) * Math.pow(local - 1, 3) + c1 * Math.pow(local - 1, 2);
+              const curH = Math.max(0, br.targetH * e);
+              const curY = bottom - curH;
+              br.rect.setAttribute("y", curY.toFixed(2));
+              br.rect.setAttribute("height", curH.toFixed(2));
+              if (local > 0.55) {
+                br.valLbl.setAttribute("opacity", String(Math.min(1, (local - 0.55) / 0.45)));
+              }
+            });
+            if (elapsed < totalDur) {
+              chartState.animRaf = requestAnimationFrame(stepBars);
+            } else {
+              svg.classList.add("is-complete");
+              chartState.animRaf = 0;
+            }
+          };
+          chartState.animRaf = requestAnimationFrame(stepBars);
+        } else {
+          svg.classList.add("is-complete");
+        }
+      }
+
+      refs = { coords, metrics, crosshair, xLabels, nodeGroups, nodeVals, bars, barVals };
+      updateReadout(chartState.pinnedIdx);
+      syncPills();
+    }
+
+    function animateScale(toFull) {
+      cancelAnim();
+      const targetMin = toFull ? 0 : 5.5;
+      const targetMax = toFull ? 10 : 8.5;
+      chartState.fullScale = toFull;
+      if (scaleBtn) {
+        scaleBtn.textContent = toFull ? "Scale: 0–10" : "Scale: 5.5–8.5";
+        scaleBtn.classList.toggle("active", toFull);
+        scaleBtn.setAttribute("aria-pressed", String(toFull));
+      }
+      if (reduced) {
+        chartState.yMin = targetMin;
+        chartState.yMax = targetMax;
+        renderChart(false);
+        return;
+      }
+      const startMin = chartState.yMin;
+      const startMax = chartState.yMax;
+      const start = performance.now();
+      const dur = 460;
+      const stepScale = (now) => {
+        const t = Math.min(1, (now - start) / dur);
+        const e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        chartState.yMin = startMin + (targetMin - startMin) * e;
+        chartState.yMax = startMax + (targetMax - startMax) * e;
+        renderChart(false);
+        if (t < 1) {
+          chartState.animRaf = requestAnimationFrame(stepScale);
+        } else {
+          chartState.yMin = targetMin;
+          chartState.yMax = targetMax;
+          renderChart(false);
+          chartState.animRaf = 0;
+        }
+      };
+      chartState.animRaf = requestAnimationFrame(stepScale);
+    }
+
+    // Pointer scrubbing across the whole chart stage
+    function findNearest(clientX) {
+      if (!refs.coords.length) return null;
+      const rect = svg.getBoundingClientRect();
+      const sx = clientX - rect.left;
+      let best = 0;
+      let bestDist = Infinity;
+      refs.coords.forEach((c, i) => {
+        const dist = Math.abs(c.x - sx);
+        if (dist < bestDist) {
+          bestDist = dist;
+          best = i;
+        }
+      });
+      return best;
+    }
+
+    stage.addEventListener("pointermove", (e) => {
+      const idx = findNearest(e.clientX);
+      if (idx !== null) setHighlight(idx, true);
+    });
+    stage.addEventListener("pointerleave", () => setHighlight(null, false));
+    stage.addEventListener("click", (e) => {
+      const idx = findNearest(e.clientX);
+      if (idx !== null) {
+        chartState.pinnedIdx = idx;
+        setHighlight(idx, true);
+        beep(440 + idx * 35, 0.028, "triangle", 0.015);
+      }
+    });
+
+    // Mode tabs (Line / Bars)
+    document.querySelectorAll("[data-sgpa-mode]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const mode = btn.dataset.sgpaMode;
+        if (mode === chartState.mode) return;
+        chartState.mode = mode;
+        document.querySelectorAll("[data-sgpa-mode]").forEach((b) => {
+          const on = b.dataset.sgpaMode === mode;
+          b.classList.toggle("active", on);
+          b.setAttribute("aria-selected", String(on));
+        });
+        renderChart(true);
+        beep(520, 0.03, "sine", 0.016);
+      });
+    });
+
+    // Scale toggle (Focused 5.5–8.5 / Full 0–10)
+    if (scaleBtn) {
+      scaleBtn.addEventListener("click", () => {
+        animateScale(!chartState.fullScale);
+        beep(480, 0.03, "sine", 0.015);
+      });
+    }
+
+    // Replay button
+    if (replayBtn) {
+      replayBtn.addEventListener("click", () => {
+        replayBtn.classList.add("spinning");
+        setTimeout(() => replayBtn.classList.remove("spinning"), 360);
+        animateKpis();
+        renderChart(true);
+        beep(580, 0.035, "triangle", 0.016);
+      });
+    }
+
+    renderPills();
+    // Initial render in resting state (if already in view, animate via observer immediately)
+    renderChart(false);
+
+    // ResizeObserver for crisp 1:1 responsive text at every viewport width
+    if ("ResizeObserver" in window) {
+      const ro = new ResizeObserver(() => {
+        const nw = Math.round(stage.clientWidth || 0);
+        if (nw > 0 && Math.abs(nw - chartState.width) > 4) {
+          renderChart(false);
+        }
+      });
+      ro.observe(stage);
+    }
+
+    // Scroll-triggered entrance animation
+    if (reduced || !("IntersectionObserver" in window)) {
+      chartState.hasAnimated = true;
+      animateKpis();
+      renderChart(false);
+    } else {
+      const target = card || stage;
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting && !chartState.hasAnimated) {
+              chartState.hasAnimated = true;
+              animateKpis();
+              renderChart(true);
+              io.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.22 }
+      );
+      io.observe(target);
+    }
+  }
+
   /* ---------------- Live GitHub Sync ---------------- */
   async function syncGitHub(username, feedbackEl = null, silent = false) {
     const clean = String(username || "").trim().replace(/^@/, "");
@@ -1354,8 +2130,8 @@
     if (/(pitch|summary|intro|recruiter|about|who)/.test(q)) {
       return buildPitch();
     }
-    if (/(certif|hackathon|achieve|activity|yoga|tutor|nxtwave|launchpad|ccbp|education|cgpa|school|12th|10th)/.test(q)) {
-      return `Highlights from Yash's resume & Launchpad:\n• NIT Delhi — B.Tech CSE (2023–Present, First Division) | Class XII: 93% | Class X: 88%\n• 644 DSA problems solved: 374 on LeetCode + 270 on NxtWave Launchpad\n• Launchpad top courses: Building REST APIs with Flask (100%), Databases (84%), DSA (62%), Java (62%)\n• Hackathon: Smart Code Web 1.0 (24h full-stack build, backend API & DB integration)\n• Activities: Home Tutor (Jan 2024–Present) & NIT Delhi Yoga Team Member (2023–Present)`;
+    if (/(certif|hackathon|achieve|activity|yoga|tutor|nxtwave|launchpad|ccbp|education|cgpa|sgpa|sgpa|semester|school|12th|10th)/.test(q)) {
+      return `Highlights from Yash's resume & Launchpad:\n• NIT Delhi — B.Tech CSE (2023–Present, First Division) | Class XII: 93% | Class X: 88%\n• Semester SGPA (Sem 1–7): 6.50 → 6.30 → 6.20 → 6.25 → 7.00 → 7.01 → 7.85 (Avg: 6.73, +1.35 growth)\n• 644 DSA problems solved: 374 on LeetCode + 270 on NxtWave Launchpad\n• Launchpad top courses: Building REST APIs with Flask (100%), Databases (84%), DSA (62%), Java (62%)\n• Hackathon: Smart Code Web 1.0 (24h full-stack build, backend API & DB integration)\n• Activities: Home Tutor (Jan 2024–Present) & NIT Delhi Yoga Team Member (2023–Present)`;
     }
     if (/(leetcode|dsa|problem|streak|rank|solved)/.test(q) && state.lcStats) {
       const lp = DATA.launchpadSnapshot;
@@ -1481,6 +2257,7 @@
     { label: "Go to Skills", hint: "#skills", run: () => location.hash = "#skills" },
     { label: "Go to Projects", hint: "#projects", run: () => location.hash = "#projects" },
     { label: "Go to Coursework", hint: "#coursework", run: () => location.hash = "#coursework" },
+    { label: "Go to Semester vs SGPA Graph", hint: "#sgpa", run: () => location.hash = "#sgpa" },
     { label: "Go to LeetCode Activity", hint: "#leetcode", run: () => location.hash = "#leetcode" },
     { label: "Go to Resume & Download", hint: "#resume", run: () => location.hash = "#resume" },
     { label: "Action: Download / Preview Resume", hint: "CV", run: () => handleResumeDownload() },
@@ -2770,6 +3547,7 @@
     renderSkills();
     renderProjects();
     renderCoursework();
+    initSgpaChart();
     renderLeetCode();
     renderHighlights();
     renderXP();

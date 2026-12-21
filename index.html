@@ -345,6 +345,78 @@
       </div>
     </section>
 
+    <!-- Compact Academic Progress: Semester vs SGPA -->
+    <section id="sgpa" class="section section-compact" aria-labelledby="sgpa-heading">
+      <div class="sgpa-card" id="sgpa-card">
+        <div class="sgpa-head">
+          <div class="sgpa-title-group">
+            <p class="eyebrow">Academics · Progress Curve</p>
+            <h2 id="sgpa-heading" class="sgpa-heading">Semester vs SGPA</h2>
+          </div>
+
+          <div class="sgpa-controls">
+            <div class="sgpa-seg" role="tablist" aria-label="Chart display mode">
+              <button type="button" class="sgpa-seg-btn active" data-sgpa-mode="line" role="tab" aria-selected="true">Line</button>
+              <button type="button" class="sgpa-seg-btn" data-sgpa-mode="bar" role="tab" aria-selected="false">Bars</button>
+            </div>
+            <button type="button" class="chip sgpa-scale-btn" id="sgpa-scale-toggle" aria-pressed="false" title="Toggle between focused range (5.5–8.5) and full scale (0–10)">
+              Scale: 5.5–8.5
+            </button>
+            <button type="button" class="chip sgpa-replay-btn" id="sgpa-replay" title="Replay chart animation" aria-label="Replay chart animation">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                <path d="M3 3v5h5" />
+              </svg>
+              <span>Replay</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="sgpa-kpis">
+          <div class="sgpa-kpi">
+            <span class="sgpa-kpi-lbl">Latest (Sem 7)</span>
+            <div class="sgpa-kpi-val">
+              <strong id="sgpa-kpi-latest">7.85</strong>
+              <span class="sgpa-delta up" id="sgpa-kpi-step">+0.84</span>
+            </div>
+          </div>
+          <div class="sgpa-kpi">
+            <span class="sgpa-kpi-lbl">Peak SGPA</span>
+            <div class="sgpa-kpi-val">
+              <strong id="sgpa-kpi-peak">7.85</strong>
+              <span class="sgpa-kpi-meta" id="sgpa-kpi-peak-sem">Sem 7</span>
+            </div>
+          </div>
+          <div class="sgpa-kpi">
+            <span class="sgpa-kpi-lbl">Avg SGPA</span>
+            <div class="sgpa-kpi-val">
+              <strong id="sgpa-kpi-avg">6.73</strong>
+              <span class="sgpa-kpi-meta" id="sgpa-kpi-count">7 sems</span>
+            </div>
+          </div>
+          <div class="sgpa-kpi">
+            <span class="sgpa-kpi-lbl">Overall Growth</span>
+            <div class="sgpa-kpi-val">
+              <strong id="sgpa-kpi-gain">+1.35</strong>
+              <span class="sgpa-delta up" id="sgpa-kpi-pct">+20.8%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sgpa-chart-stage" id="sgpa-chart-stage">
+          <svg id="sgpa-svg" class="sgpa-svg" role="img" aria-label="Interactive Semester versus SGPA chart from Semester 1 to Semester 7"></svg>
+          <div id="sgpa-tooltip" class="sgpa-tooltip" role="status" aria-live="polite" hidden></div>
+        </div>
+
+        <div class="sgpa-foot">
+          <div class="sgpa-pills" id="sgpa-pills" role="group" aria-label="Select a semester to inspect"></div>
+          <div class="sgpa-readout" id="sgpa-readout" aria-live="polite">
+            Hover or select a semester to inspect exact SGPA &amp; delta.
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- DSA & Problem Solving Section (LeetCode + NxtWave Launchpad) -->
     <section id="leetcode" class="section">
       <div class="section-head">
